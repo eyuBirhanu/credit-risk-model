@@ -1,19 +1,21 @@
-# Core ML & Data Science
-pandas~=2.2.0
-scikit-learn~=1.4.0
-category_encoders~=2.6.0
-numpy<2.3  # Critical for SHAP/Numba compatibility
+# The saved model needs this exact scikit-learn version
+scikit-learn==1.7.2
+category_encoders~=2.9.0
+pandas~=2.3.0
+numpy~=2.2.0
+joblib
 
-# Dashboard & Visualization
-streamlit~=1.31.0
-matplotlib~=3.8.0
-shap~=0.44.0
+# Dashboard
+streamlit~=1.52.0
+matplotlib~=3.10.0
+shap~=0.50.0
 
-# ML Lifecycle & API
-mlflow~=2.9.0
-fastapi~=0.110.0
-uvicorn[standard]~=0.27.0
+# Training and API
+mlflow~=3.7.0
+fastapi~=0.121.0
+uvicorn~=0.38.0
 
-# Testing & Code Quality
-pytest~=8.0.0
-flake8~=7.0.0
+# Tests
+pytest~=8.4.0
+httpx~=0.28.0
+flake8~=7.3.0

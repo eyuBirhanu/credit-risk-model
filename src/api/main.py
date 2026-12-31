@@ -1,8 +1,7 @@
 from fastapi import FastAPI, HTTPException
-import pandas as pd
-import joblib
 import logging
-import os
+
+from src.predict import load_pipeline, score
 from .pydantic_models import CreditScoringRequest, CreditScoringResponse
 
 # Setup Logging
@@ -22,19 +21,7 @@ def load_model():
     """
     global model
     try:
-        # Define path to the saved pipeline.pkl
-        current_dir = os.path.dirname(os.path.abspath(__file__))
-        # Go up two levels (from src/api -> src -> root) then into models/artifacts
-        model_path = os.path.join(current_dir, '..', '..', 'models', 'artifacts', 'pipeline.pkl')
-        model_path = os.path.abspath(model_path)
-        
-        logger.info(f"Loading model from: {model_path}")
-        
-        if not os.path.exists(model_path):
-            raise FileNotFoundError(f"Model file not found at {model_path}. Did you run src/train.py?")
-
-        # Load the model
-        model = joblib.load(model_path)
+        model = load_pipeline()
         logger.info("✅ Model loaded successfully from local artifact.")
         
     except Exception as e:
@@ -54,14 +41,7 @@ def predict_credit_risk(request: CreditScoringRequest):
         raise HTTPException(status_code=503, detail="Model not loaded. Check server logs.")
     
     try:
-        # 1. Convert request to DataFrame
-        input_data = pd.DataFrame([request.model_dump()])
-        
-        # 2. Predict
-        # The pipeline handles "Airtime" -> Numbers conversion automatically
-        prob_high_risk = model.predict_proba(input_data)[0][1]
-        
-        # 3. Determine Label
+        prob_high_risk = score(model, request.model_dump())
         label = "High Risk" if prob_high_risk > 0.5 else "Low Risk"
         
         return {

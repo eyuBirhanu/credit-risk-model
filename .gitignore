@@ -1,5 +1,11 @@
 data/
 .ipynb_checkpoints
 __pycache__
+.pytest_cache
 venv/
 .env
+
+# MLflow run data
+mlruns/
+mlartifacts/
+mlflow.db
